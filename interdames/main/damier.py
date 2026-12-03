@@ -22,12 +22,18 @@ def fabriquer_cases(plateau, coups, depart):
             case['cliquable'] = False
             case['selection'] = False
             case['rond_vert'] = False
+            case['rond_rouge'] = False
             for coup in coups:
                 if coup['depart'] == [l, c]:
                     case['cliquable'] = True
                 
-                if depart != None and coup['depart'] == depart and coup['chemin'][-1] == [l, c]:
-                    case['rond_vert'] = True
+                if depart != None and coup['depart'] == depart :
+                    etapes = [list(p) for p in coup['chemin']]
+                    if etapes[-1] == [l, c]:
+                        case['rond_vert'] = True
+                    elif [l, c] in etapes:
+                        case['rond_rouge'] = True
+                        
             if depart == [l, c] and case['cliquable'] == True:
                 case['selection'] = True
             ligne.append(case)
