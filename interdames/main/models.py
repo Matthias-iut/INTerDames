@@ -25,6 +25,8 @@ class salleDeJeu(models.Model):
     def isFull(self):
         return self.user1Pseudo != '' and self.user2Pseudo != ''
 
+    def estJoueur(self, pseudo):
+        return pseudo == self.user1Pseudo or pseudo == self.user2Pseudo
     
     def statut(self):
         if self.active == False:
