@@ -10,6 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+
+import os
 from pathlib import Path
 
 
@@ -22,14 +24,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ab=ey(7d@snpfp^_@hpv5fu+-z-=7@h*4!s5+t^@6xb_d7cy8n'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ab=ey(7d@snpfp^_@hpv5fu+-z-=7@h*4!s5+t^@6xb_d7cy8n')
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+
+if os.environ.get('DEBUG', '1') == '1':
+    DEBUG = True
+else:
+    DEBUG = False
 
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
+
+
+CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:8080,http://127.0.0.1:8080').split(',')
 
 # Application definition
 
@@ -91,12 +101,13 @@ CHANNEL_LAYERS = {
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'interdames_db',
-        'USER': 'postgres',
-        'PASSWORD': 'sql',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.environ.get('POSTGRES_DB', 'interdames_db'),
+        'USER': os.environ.get('POSTGRES_USER', 'postgres'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'sql'),
+        'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+
     }
 }
 
@@ -147,6 +158,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 LOGIN_URL = '/'
