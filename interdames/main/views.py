@@ -48,7 +48,8 @@ def inscription(request):
     return render(request, 'main/inscription.html', {'erreur': erreur})
 
 def deconnexion(request):
-    logout(request)
+    if request.method == 'POST':
+        logout(request)
     return redirect('accueil')
 
 
@@ -78,7 +79,7 @@ def room(request, token):
         la_room.save()
         oublier_partie(la_room.token)
 
-    if la_room.user1Pseudo != pseudo and la_room.user2Pseudo != pseudo:
+    if la_room.estJoueur(pseudo) == False:
         return render(request, 'main/salon.html', {'erreur': 'Cette room est déjà pleine (2 joueurs max)'})
     if len(la_room.plateau) == 0:
         la_room.plateau = jeu.plateau_depart()
