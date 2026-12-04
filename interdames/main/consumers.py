@@ -78,4 +78,4 @@ class RoomConsumer(JsonWebsocketConsumer):
     def envoyer_zone(self, message):
         partie = lire_partie(self.token)
         contexte = contexte_zone(partie, self.pseudo, '', self.depart, message)
-        self.send(text_data=render_to_string('main/zone_jeu.html', contexte))
+        self.send(text_data=render_to_string('zone_jeu.html', contexte))
