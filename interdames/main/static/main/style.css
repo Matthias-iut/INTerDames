@@ -178,6 +178,13 @@ button {
     background-color: #2ecc40;
     margin: auto;
 }
+.rond-rouge {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #e74c3c;
+    margin: auto;
+}
 
 .ton-tour {
     color: green;

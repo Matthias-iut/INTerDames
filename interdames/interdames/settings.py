@@ -88,11 +88,21 @@ ASGI_APPLICATION = 'interdames.asgi.application'
 
 # la "channel layer" permet aux consumers (un par navigateur connecté) de s'envoyer des messages
 # en local on garde tout en mémoire, dans Docker on utilisera Redis
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer',
-    },
-}
+if os.environ.get('REDIS_HOST'):
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {
+                'hosts': [{'host': os.environ.get('REDIS_HOST'), 'port': 6379, 'socket_timeout': None}],
+            },
+        },
+    }
+else:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        },
+    }
 
 
 # Database
@@ -117,11 +127,20 @@ DATABASES = {
 
 # Cache : on y range les parties en JSON pour les lire plus vite que dans la base
 # en local il est en mémoire, dans Docker ce sera Redis (voir le commit Docker)
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-    },
-}
+if os.environ.get('REDIS_HOST'):
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': 'redis://' + os.environ.get('REDIS_HOST') + ':6379/1',
+        },
+    }
+else:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        },
+    }
+
 
 
 # Password validation

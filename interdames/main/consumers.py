@@ -1,3 +1,4 @@
+
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import JsonWebsocketConsumer
 
@@ -33,7 +34,6 @@ class RoomConsumer(JsonWebsocketConsumer):
         self.send(text_data='<p id="etat-connexion">Connecté au serveur</p>')
 
 
-
     def disconnect(self, code):
         if self.groupe != None:
             async_to_sync(self.channel_layer.group_discard)(self.groupe, self.channel_name)
@@ -67,11 +67,10 @@ class RoomConsumer(JsonWebsocketConsumer):
             self.envoyer_zone(erreur)
             return
         enregistrer_partie(nouvelle_partie)
+        async_to_sync(self.channel_layer.group_send)(self.groupe, {
+            'type': 'maj_room'})
 
-        async_to_sync(self.channel_layer.group_send)(self.groupe, {'type': 'maj_room'})
-
-
-    def maj_room(self, evenement):
+    def maj_room(self, event):
         self.depart = None
         self.envoyer_zone('')
 
