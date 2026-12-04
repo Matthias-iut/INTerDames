@@ -15,9 +15,7 @@ class RoomConsumer(JsonWebsocketConsumer):
         self.token = self.scope['url_route']['kwargs']['token']
         self.pseudo = self.scope['user'].username
         self.depart = None
-
-        self.groupe = 'room_' + self.token  
-
+        
         self.groupe = None
         if self.scope['user'].is_authenticated == False:
             self.close()
