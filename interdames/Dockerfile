@@ -18,4 +18,5 @@ RUN python manage.py collectstatic --noinput
 EXPOSE 8000
 
 
-CMD ["gunicorn", "interdames.asgi:application", "-k", "uvicorn_worker.UvicornWorker", "--bind", "0.0.0.0:8000", "--workers", "2"]
+
+CMD ["sh", "entrypoint.sh"]
