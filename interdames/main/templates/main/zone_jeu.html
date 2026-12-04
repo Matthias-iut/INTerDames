@@ -28,7 +28,7 @@
         {% for ligne in cases %}
         <tr>
             {% for case in ligne %}
-            <td class="{{ case.couleur }}">
+            <td class="{{ case.couleur }}{% if case.obligatoire %} obligatoire{% endif %}"{% if case.obligatoire %} style="background-color: #e74c3c;"{% endif %}>
                 {% if case.piece != '' %}
                     {% if case.cliquable %}
                     <button ws-send hx-vals='{"action": "choisir", "ligne": {{ case.l }}, "colonne": {{ case.c }}}'>

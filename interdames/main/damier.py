@@ -23,10 +23,13 @@ def fabriquer_cases(plateau, coups, depart):
             case['selection'] = False
             case['rond_vert'] = False
             case['rond_rouge'] = False
+            case['obligatoire'] = False
             for coup in coups:
                 if coup['depart'] == [l, c]:
                     case['cliquable'] = True
-                
+                    if coup['prises']:
+                        case['obligatoire'] = True
+                        print("obligatoire :", l, c, coup)
                 if depart != None and coup['depart'] == depart :
                     etapes = [list(p) for p in coup['chemin']]
                     if etapes[-1] == [l, c]:
