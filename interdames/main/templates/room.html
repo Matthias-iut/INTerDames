@@ -1,4 +1,4 @@
-{% extends 'main/base.html' %}
+{% extends 'base.html' %}
 
 {% block contenu %}
 <div class="welcome">Room</div>   
@@ -8,7 +8,7 @@
         <p id="etat-connexion">Connexion au serveur...</p>
     </div>
 
-    {% include 'main/zone_jeu.html' %}
+    {% include 'zone_jeu.html' %}
     {% if not partie.joueur2 %}
     <div hx-get="" hx-trigger="every 2s" hx-target="body" hx-swap="outerHTML"></div>
     {% endif %}

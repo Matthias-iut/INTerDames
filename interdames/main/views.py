@@ -22,7 +22,7 @@ def accueil(request):
             return redirect('salon')
         else:
             erreur = 'Pseudo ou mot de passe incorrect'
-    return render(request, 'main/accueil.html', {'erreur': erreur})
+    return render(request, 'accueil.html', {'erreur': erreur})
 
 
 def inscription(request):
@@ -45,7 +45,7 @@ def inscription(request):
             utilisateur = User.objects.create_user(username=pseudo, password=mdp)
             login(request, utilisateur)
             return redirect('salon')
-    return render(request, 'main/inscription.html', {'erreur': erreur})
+    return render(request, 'inscription.html', {'erreur': erreur})
 
 def deconnexion(request):
     if request.method == 'POST':
@@ -55,7 +55,7 @@ def deconnexion(request):
 
 @login_required
 def salon(request):
-    return render(request, 'main/salon.html')
+    return render(request, 'salon.html')
 
 
 
@@ -80,7 +80,7 @@ def room(request, token):
         oublier_partie(la_room.token)
 
     if la_room.estJoueur(pseudo) == False:
-        return render(request, 'main/salon.html', {'erreur': 'Cette room est déjà pleine (2 joueurs max)'})
+        return render(request, 'salon.html', {'erreur': 'Cette room est déjà pleine (2 joueurs max)'})
     if len(la_room.plateau) == 0:
         la_room.plateau = jeu.plateau_depart()
         la_room.save()
@@ -91,7 +91,7 @@ def room(request, token):
     
     contexte = contexte_zone(partie, pseudo, lien)
     contexte['room'] = la_room
-    return render(request, 'main/room.html', contexte)
+    return render(request, 'room.html', contexte)
 
 @login_required
 def rejoindre(request):
@@ -101,6 +101,6 @@ def rejoindre(request):
         morceaux = lien.strip().strip('/').split('/')
         token = morceaux[len(morceaux) - 1]
         if salleDeJeu.objects.filter(token=token).exists() == False:
-            return render(request, 'main/salon.html', {'erreur': "Ce lien n'est pas valide"})
+            return render(request, 'salon.html', {'erreur': "Ce lien n'est pas valide"})
         return redirect('room', token=token)
     return redirect('salon')
