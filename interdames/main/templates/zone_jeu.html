@@ -19,6 +19,10 @@
         {% endif %}
     {% endif %}
 
+    {% if statut == 'finie' %}
+        <p class="ton-tour">La partie est finie! {{ partie.gagnant }} a gagné.</p>
+    {% endif %}
+
     {% if message %}
         <p class="erreur">{{ message }}</p>
     {% endif %}

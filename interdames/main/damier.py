@@ -51,6 +51,7 @@ def contexte_zone(partie, pseudo, lien, depart=None, message=''):
         coups = jeu.coups_max(partie['plateau'], couleur)
     contexte = {}
     contexte['partie'] = partie
+    contexte['pseudo'] = pseudo
     contexte['statut'] = statut
     contexte['couleur'] = couleur
     contexte['cases'] = fabriquer_cases(partie['plateau'], coups, depart)
