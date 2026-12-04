@@ -1,3 +1,4 @@
+
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import JsonWebsocketConsumer
 
@@ -14,9 +15,6 @@ class RoomConsumer(JsonWebsocketConsumer):
         self.token = self.scope['url_route']['kwargs']['token']
         self.pseudo = self.scope['user'].username
         self.depart = None
-<<<<<<< HEAD
-        self.groupe = 'room_' + self.token  
-=======
         self.groupe = None
         if self.scope['user'].is_authenticated == False:
             self.close()
@@ -29,12 +27,10 @@ class RoomConsumer(JsonWebsocketConsumer):
             self.close()
             return
         self.groupe = 'room_' + self.token
->>>>>>> NWebs
         async_to_sync(self.channel_layer.group_add)(self.groupe, self.channel_name)
         self.accept()
 
         self.send(text_data='<p id="etat-connexion">Connecté au serveur</p>')
-
 
 
     def disconnect(self, code):
@@ -70,17 +66,10 @@ class RoomConsumer(JsonWebsocketConsumer):
             self.envoyer_zone(erreur)
             return
         enregistrer_partie(nouvelle_partie)
-<<<<<<< HEAD
-        async_to_sync(self.channel_layer.group_send)(self.groupe, {'type': 'maj_room'})
-
-
-    def maj_room(self, evenement):
-=======
         async_to_sync(self.channel_layer.group_send)(self.groupe, {
             'type': 'maj_room'})
-        
+
     def maj_room(self, event):
->>>>>>> NWebs
         self.depart = None
         self.envoyer_zone('')
 
