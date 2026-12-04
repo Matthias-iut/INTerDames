@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: interdames
+      POSTGRES_USER: interdames
+      POSTGRES_PASSWORD: interdames
+    volumes:
+      - donnees_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interdames -d interdames"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  redis:
+    image: redis:7
+
+
+  web:
+    build: .
+    environment:
+      DEBUG: "0"
+      SECRET_KEY: "change-moi-cle-secrete-interdames"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      CSRF_TRUSTED_ORIGINS: "http://localhost:8080,http://127.0.0.1:8080"
+      POSTGRES_DB: interdames
+      POSTGRES_USER: interdames
+      POSTGRES_PASSWORD: interdames
+      POSTGRES_HOST: db
+      REDIS_HOST: redis
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+
+volumes:
+  donnees_postgres:
