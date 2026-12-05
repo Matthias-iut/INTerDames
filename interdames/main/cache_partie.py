@@ -9,16 +9,16 @@ def cle_cache(token):
     return "partie_" + token
 
 
-def room_vers_partie(la_room):
+def salon_vers_partie(le_salon):
 
     partie = {}
-    partie["token"] = la_room.token
-    partie["joueur1"] = la_room.user1Pseudo
-    partie["joueur2"] = la_room.user2Pseudo
-    partie["plateau"] = la_room.plateau
-    partie["tour"] = la_room.tour
-    partie["active"] = la_room.active
-    partie["gagnant"] = la_room.gagnant
+    partie["token"] = le_salon.token
+    partie["joueur1"] = le_salon.user1Pseudo
+    partie["joueur2"] = le_salon.user2Pseudo
+    partie["plateau"] = le_salon.plateau
+    partie["tour"] = le_salon.tour
+    partie["active"] = le_salon.active
+    partie["gagnant"] = le_salon.gagnant
     return partie
 
 
@@ -27,22 +27,22 @@ def lire_partie(token):
     texte = cache.get(cle_cache(token))
     if texte != None:
         return json.loads(texte)
-    la_room = salleDeJeu.objects.filter(token=token).first()
-    if la_room == None:
+    le_salon = salleDeJeu.objects.filter(token=token).first()
+    if le_salon == None:
         return None
-    partie = room_vers_partie(la_room)
+    partie = salon_vers_partie(le_salon)
     cache.set(cle_cache(token), json.dumps(partie), 3000)
     return partie
 
 
 def enregistrer_partie(partie):
 
-    la_room = salleDeJeu.objects.get(token=partie["token"])
-    la_room.plateau = partie["plateau"]
-    la_room.tour = partie["tour"]
-    la_room.active = partie["active"]
-    la_room.gagnant = partie["gagnant"]
-    la_room.save()
+    le_salon = salleDeJeu.objects.get(token=partie["token"])
+    le_salon.plateau = partie["plateau"]
+    le_salon.tour = partie["tour"]
+    le_salon.active = partie["active"]
+    le_salon.gagnant = partie["gagnant"]
+    le_salon.save()
 
     cache.set(cle_cache(partie["token"]), json.dumps(partie), 3000)
 

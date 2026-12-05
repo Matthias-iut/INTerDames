@@ -1,3 +1,5 @@
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -11,7 +13,7 @@ from .salleDeJeu import jeu
 
 def accueil(request):
     if request.user.is_authenticated:
-        return redirect("salon")
+        return redirect("lobby")
     erreur = ""
 
     if request.method == "POST":
@@ -21,15 +23,16 @@ def accueil(request):
         utilisateur = authenticate(request, username=pseudo, password=mdp)
         if utilisateur != None:
             login(request, utilisateur)
-            return redirect("salon")
+            return redirect("lobby")
         else:
             erreur = "Pseudo ou mot de passe incorrect"
-    return render(request, "main/accueil.html", {"erreur": erreur})
+    return render(request, "accueil.html", {"erreur": erreur})
 
 
-def prevenir_la_room(token):
+def prevenir_le_salon(token):
     channel_layer = get_channel_layer()
-    async_to_sync(channel_layer.group_send)('room_' + token, {'type': 'maj_room'})
+    async_to_sync(channel_layer.group_send)("salon_" + token, {"type": "maj_salon"})
+
 
 def inscription(request):
     erreur = ""
@@ -50,8 +53,8 @@ def inscription(request):
         else:
             utilisateur = User.objects.create_user(username=pseudo, password=mdp)
             login(request, utilisateur)
-            return redirect("salon")
-    return render(request, "main/inscription.html", {"erreur": erreur})
+            return redirect("lobby")
+    return render(request, "inscription.html", {"erreur": erreur})
 
 
 def deconnexion(request):
@@ -61,49 +64,48 @@ def deconnexion(request):
 
 
 @login_required
-def salon(request):
-    return render(request, "main/salon.html")
+def lobby(request):
+    return render(request, "lobby.html")
 
 
 @login_required
-def creer_room(request):
+def creer_salon(request):
     if request.method == "POST":
-        nouvelle_room = salleDeJeu()
-        nouvelle_room.user1Pseudo = request.user.username
-        nouvelle_room.plateau = jeu.plateau_depart()
-        nouvelle_room.save()
-        return redirect("room", token=nouvelle_room.token)
-    return redirect("salon")
+        nouveau_salon = salleDeJeu()
+        nouveau_salon.user1Pseudo = request.user.username
+        nouveau_salon.plateau = jeu.plateau_depart()
+        nouveau_salon.save()
+        return redirect("salon", token=nouveau_salon.token)
+    return redirect("lobby")
 
 
 @login_required
-def room(request, token):
-    la_room = get_object_or_404(salleDeJeu, token=token)
+def salon(request, token):
+    le_salon = get_object_or_404(salleDeJeu, token=token)
     pseudo = request.user.username
-    if la_room.user1Pseudo != pseudo and la_room.isFull() == False:
-        la_room.user2Pseudo = pseudo
-        la_room.save()
-        
-        oublier_partie(la_room.token)
-        prevenir_la_room(la_room.token)
+    if le_salon.user1Pseudo != pseudo and le_salon.isFull() == False:
+        le_salon.user2Pseudo = pseudo
+        le_salon.save()
 
-    if la_room.estJoueur(pseudo) == False:
+        oublier_partie(le_salon.token)
+        prevenir_le_salon(le_salon.token)
+
+    if le_salon.estJoueur(pseudo) == False:
         return render(
             request,
-            "main/salon.html",
-            {"erreur": "Cette room est déjà pleine (2 joueurs max)"},
+            "lobby.html",
+            {"erreur": "Ce salon est déjà plein (2 joueurs max)"},
         )
-    if len(la_room.plateau) == 0:
-        la_room.plateau = jeu.plateau_depart()
-        la_room.save()
-        oublier_partie(la_room.token)
-    partie = lire_partie(la_room.token)
+    if len(le_salon.plateau) == 0:
+        le_salon.plateau = jeu.plateau_depart()
+        le_salon.save()
+        oublier_partie(le_salon.token)
+    partie = lire_partie(le_salon.token)
 
     lien = request.build_absolute_uri()
 
     contexte = contexte_zone(partie, pseudo, lien)
-    contexte["room"] = la_room
-    return render(request, "main/room.html", contexte)
+    return render(request, "salon.html", contexte)
 
 
 @login_required
@@ -114,8 +116,6 @@ def rejoindre(request):
         morceaux = lien.strip().strip("/").split("/")
         token = morceaux[len(morceaux) - 1]
         if salleDeJeu.objects.filter(token=token).exists() == False:
-            return render(
-                request, "main/salon.html", {"erreur": "Ce lien n'est pas valide"}
-            )
-        return redirect("room", token=token)
-    return redirect("salon")
+            return render(request, "lobby.html", {"erreur": "Ce lien n'est pas valide"})
+        return redirect("salon", token=token)
+    return redirect("lobby")
