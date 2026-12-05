@@ -7,26 +7,26 @@
 {% endif %}
 
 <div class="connection" margin-bottom: 20px>
-    <h2 style="background-color: #421e00ad; padding: 5px; color: #ffff;">SALON</h2>
+    <h2 style="background-color: #421e00ad; padding: 5px; color: #ffff;">LOBBY</h2>
 {% if user.is_authenticated %}
     <p>Tu es connecté en tant que 
        <b class="username">{{ user.username }}</b>. Crée une partie ou rejoins celle d'un ami.</p>
 {% endif %}</div>
 
 <div class="connection" margin-top: 20px;">
-    <h3>Creer une room</h3>
+    <h3>Créer un salon</h3>
     <p>Crée une partie et ensuite envoie le lien à ton adversaire.</p>
-    <form method="post" action="/room/creer/">
+    <form method="post" action="{% url 'creer_salon' %}">
         {% csrf_token %}
-        <button type="submit">Creer une room</button>
+        <button type="submit">Créer un salon</button>
     </form></div>
 
 
 
 <div class="connection" margin-top: 20px;">
-    <h3>Rejoindre une room</h3>
+    <h3>Rejoindre un salon</h3>
     <p>Colle ici le lien que ton adversaire a envoyé :</p>
-    <form method="post" action="/room/rejoindre/">
+    <form method="post" action="{% url 'rejoindre' %}">
         {% csrf_token %}
         <input type="text" name="lien" size="50" required>
         <button type="submit">Rejoindre</button>
