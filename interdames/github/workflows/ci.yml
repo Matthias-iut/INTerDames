@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer black et isort
+        run: pip install "black==26.*" "isort==9.*"
+      - name: Vérifier black
+        run: black --check .
+      - name: Vérifier isort
+        run: isort --check-only .
+
+
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: interdames
+          POSTGRES_USER: interdames
+          POSTGRES_PASSWORD: interdames
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U interdames"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      POSTGRES_DB: interdames
+      POSTGRES_USER: interdames
+      POSTGRES_PASSWORD: interdames
+      POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+      - name: manage.py check
+        run: python manage.py check
+        working-directory: interdames
+      - name: Pas de migration oubliée
+        run: python manage.py makemigrations --check --dry-run
+        working-directory: interdames
+      - name: Tests
+        run: python manage.py test
+        working-directory: interdames
+
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [format, tests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image Docker
+        run: docker build -t interdames .
