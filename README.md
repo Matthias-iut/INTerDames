@@ -12,7 +12,7 @@ Il faut avoir Docker. Depuis la racine du dépôt :
 
 
 ```bash
-sh run.sh           # ou : docker compose up -d --build
+./run.sh  ou  docker compose up -d --build       
 ```
 
 
@@ -27,20 +27,23 @@ Docker lance 4 conteneurs : PostgreSQL (`db`), Redis pour le cache et les WebSoc
 
 # Compte par défaut
 
-| admin  | projetinfo2a | administrateur (http://localhost:8080/admin/) |
+| Identifiant | Mot de passe | Rôle |
+|---|---|---|
+| admin | projetinfo2a | administrateur (http://localhost:8080/admin/) |
+
 
 
 # Tester le projet
 
 
 1. Ouvrir http://localhost:8080 et créer un compte (pseudo de 10 caractères maximum).
-2. Dans le salon, cliquer sur **Creer une room** puis copier le lien affiché 
-3. Ouvrir une fenêtre de navigation privée, créer un 2e compte et coller le lien dans **Rejoindre une room**. La page du joueur 1 se met à jour toute seule.
+2. Dans le lobby, cliquer sur **Creer un salon** puis copier le lien affiché 
+3. Ouvrir une fenêtre de navigation privée, créer un 2e compte et coller le lien dans **Rejoindre un salon**. La page du joueur 1 se met à jour toute seule.
 4. Les blancs commencent : cliquer sur un pion, les ronds verts montrent où il peut aller, cliquer sur un rond pour jouer.  
-5. Un 3e compte qui ouvre le lien est refusé : la room est pleine.
+5. Un 3e compte qui ouvre le lien est refusé : le salon est plein.
 
 
-Lancer les tests du moteur de jeu :
+Lancer les tests :
 
 
 ```bash
@@ -59,7 +62,8 @@ Redis n'est pas nécessaire en local.
 ```bash
 python -m venv venv
 venv\Scripts\Activate.ps1      # PowerShell ; sous Linux / macOS : source venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r interdames/requirements.txt
+
 cd interdames                  # manage.py est dans ce dossier
 python manage.py migrate
 python manage.py runserver
@@ -86,14 +90,14 @@ Les migrations se font **en local** avec `python manage.py makemigrations`, puis
 - [x] Affichage des coups possibles
 - [x] Mise en évidence des pions dans l'obligation de jouer
 - [x] Système d'authentification
-- [x] Création de la room
-- [x] Bloquer la room à 2 joueurs
+- [x] Création du salon
+- [x] Bloquer le salon à 2 joueurs
 - [x] Début de partie
 - [x] Fin de partie
 - [x] Création du damier
 - [x] Cliquer sur un pion et le déplacer
 - [x] Correction des pages d'erreur (404 et 500)
-- [x] Rooms visibles dans l'admin
+- [x] Salons visibles dans l'admin
 - [x] Dockerfile + gunicorn
 - [x] Pouvoir coller et envoyer des URLs
 - [x] Boutons de connexion / déconnexion
@@ -101,6 +105,10 @@ Les migrations se font **en local** avec `python manage.py makemigrations`, puis
 - [x] Jeu en temps réel avec les WebSocket (Django Channels + HTMX, sans JavaScript écrit à la main)
 - [x] Cache Redis : la partie est lue en JSON dans le cache, la base PostgreSQL reste la sauvegarde
 - [x] Nginx sur le port 8080
+- [x] Healthcheck du conteneur web
+- [x] Intégration continue GitHub Actions (format, tests, image Docker)
+- [x] Renommage : lobby (page d'attente) et salon (partie)
+
 - [ ] Lot 1 : chronomètre
 - [ ] Lot 2 : mode Blitz
 - [ ] Lot 3 : historique des coups
@@ -112,7 +120,7 @@ Les migrations se font **en local** avec `python manage.py makemigrations`, puis
 # Modèle de donnée
 
 
-Une seule table à nous : `salleDeJeu`. Les joueurs sont repérés par leur pseudo (celui du compte Django `User`)
+Une seule table à nous : `salleDeJeu`. Les joueurs sont repérés par leur pseudo (celui du compte Django `User`, sans clé étrangère)
 et le plateau est rangé en JSON dans la salle (liste de 10 lignes de 10 cases : `""`, `"b"`, `"n"`, `"B"`, `"N"`).
 
 
@@ -130,7 +138,7 @@ erDiagram
     }
     salleDeJeu {
         int id
-        string token "unique, dans l'URL de la room"
+        string token "unique, dans l'URL du salon"
         string user1Pseudo "joueur 1, les blancs"
         string user2Pseudo "joueur 2, les noirs (vide au début)"
         datetime dateCreation
@@ -145,12 +153,12 @@ erDiagram
 # Décisions
 
 
-- **WebSockets via HTMX (sans JS pour le jeu)** : HTMX ouvre le WebSocket depuis `base.html` et envoie les coups en JSON au consumer via `ws-send` et `hx-vals` (uniquement un court script JS pour copier le lien de la room).
+- **WebSockets via HTMX (sans JS pour le jeu)** : HTMX ouvre le WebSocket depuis `salon.html` et envoie les coups en JSON au consumer via `ws-send` et `hx-vals` (uniquement un court script JS pour copier le lien du salon).
 - **Un consumer par joueur** (`main/consumers.py`) : il vérifie avec le moteur (`main/salleDeJeu/jeu.py`, fonctions `coups_max` et `tour_joueur`) que le coup est permis et que c'est bien son tour, puis renvoie le HTML du damier (`zone_jeu.html`), que HTMX remplace dans la page.
-- **La channel layer prévient chaque consumer** : après un coup ou l'arrivée du joueur 2, `group_send` appelle `maj_room` dans le consumer de chaque joueur. Celui dont c'est le tour reçoit ses pions cliquables, l'autre reçoit « C'est au tour de l'adversaire... » sans aucun bouton.
+- **La channel layer prévient chaque consumer** : après un coup ou l'arrivée du joueur 2, `group_send` appelle `maj_salon` dans le consumer de chaque joueur. Celui dont c'est le tour reçoit ses pions cliquables, l'autre reçoit « C'est au tour de l'adversaire... » sans aucun bouton.
 - **Cache Redis** : la partie est transcrite en JSON dans le cache, lu à chaque clic ; on écrit toujours d'abord dans PostgreSQL puis dans le cache. Redis relie aussi les workers de gunicorn (channel layer). En local, sans `REDIS_HOST`, le cache et la channel layer sont en mémoire.
 - **daphne** dans `INSTALLED_APPS` pour que `runserver` gère les WebSocket en local ; en production c'est gunicorn avec des workers uvicorn, derrière nginx.
-- **Le token de la room** vient de `secrets.token_urlsafe` : impossible à deviner.
+- **Le token du salon** vient de `secrets.token_urlsafe` : impossible à deviner.
 
 
 
