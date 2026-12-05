@@ -27,6 +27,10 @@ def accueil(request):
     return render(request, "main/accueil.html", {"erreur": erreur})
 
 
+def prevenir_la_room(token):
+    channel_layer = get_channel_layer()
+    async_to_sync(channel_layer.group_send)('room_' + token, {'type': 'maj_room'})
+
 def inscription(request):
     erreur = ""
     if request.method == "POST":
@@ -79,7 +83,9 @@ def room(request, token):
     if la_room.user1Pseudo != pseudo and la_room.isFull() == False:
         la_room.user2Pseudo = pseudo
         la_room.save()
+        
         oublier_partie(la_room.token)
+        prevenir_la_room(la_room.token)
 
     if la_room.estJoueur(pseudo) == False:
         return render(

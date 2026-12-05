@@ -19,6 +19,10 @@
         {% endif %}
     {% endif %}
 
+    {% if statut == 'finie' %}
+        <p class="ton-tour">La partie est finie! {{ partie.gagnant }} a gagné.</p>
+    {% endif %}
+
     {% if message %}
         <p class="erreur">{{ message }}</p>
     {% endif %}
@@ -28,7 +32,7 @@
         {% for ligne in cases %}
         <tr>
             {% for case in ligne %}
-            <td class="{{ case.couleur }}">
+            <td class="{{ case.couleur }}{% if case.obligatoire %} obligatoire{% endif %}"{% if case.obligatoire %} style="background-color: #e74c3c;"{% endif %}>
                 {% if case.piece != '' %}
                     {% if case.cliquable %}
                     <button ws-send hx-vals='{"action": "choisir", "ligne": {{ case.l }}, "colonne": {{ case.c }}}'>
