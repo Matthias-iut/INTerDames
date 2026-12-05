@@ -9,6 +9,9 @@ from .models import salleDeJeu
 from .salleDeJeu import jeu
 
 
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
+
 def accueil(request):
     if request.user.is_authenticated:
         return redirect("salon")
@@ -24,7 +27,7 @@ def accueil(request):
             return redirect("salon")
         else:
             erreur = "Pseudo ou mot de passe incorrect"
-    return render(request, "main/accueil.html", {"erreur": erreur})
+    return render(request, "accueil.html", {"erreur": erreur})
 
 
 def prevenir_la_room(token):
@@ -51,7 +54,7 @@ def inscription(request):
             utilisateur = User.objects.create_user(username=pseudo, password=mdp)
             login(request, utilisateur)
             return redirect("salon")
-    return render(request, "main/inscription.html", {"erreur": erreur})
+    return render(request, "inscription.html", {"erreur": erreur})
 
 
 def deconnexion(request):
@@ -62,7 +65,7 @@ def deconnexion(request):
 
 @login_required
 def salon(request):
-    return render(request, "main/salon.html")
+    return render(request, "salon.html")
 
 
 @login_required
@@ -90,7 +93,7 @@ def room(request, token):
     if la_room.estJoueur(pseudo) == False:
         return render(
             request,
-            "main/salon.html",
+            "salon.html",
             {"erreur": "Cette room est déjà pleine (2 joueurs max)"},
         )
     if len(la_room.plateau) == 0:
@@ -103,7 +106,7 @@ def room(request, token):
 
     contexte = contexte_zone(partie, pseudo, lien)
     contexte["room"] = la_room
-    return render(request, "main/room.html", contexte)
+    return render(request, "room.html", contexte)
 
 
 @login_required
@@ -115,7 +118,7 @@ def rejoindre(request):
         token = morceaux[len(morceaux) - 1]
         if salleDeJeu.objects.filter(token=token).exists() == False:
             return render(
-                request, "main/salon.html", {"erreur": "Ce lien n'est pas valide"}
+                request, "salon.html", {"erreur": "Ce lien n'est pas valide"}
             )
         return redirect("room", token=token)
     return redirect("salon")
