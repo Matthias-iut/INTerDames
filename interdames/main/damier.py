@@ -33,7 +33,7 @@ def fabriquer_cases(plateau, coups, depart):
                     case['cliquable'] = True
                     if coup['prises']:
                         case['obligatoire'] = True
-                        print("obligatoire :", l, c, coup)
+                        #print("obligatoire :", l, c, coup)
                 if depart != None and coup['depart'] == depart :
                     etapes = [list(p) for p in coup['chemin']]
                     if etapes[-1] == [l, c]:
@@ -61,5 +61,5 @@ def contexte_zone(partie, pseudo, lien, depart=None, message=""):
     contexte["cases"] = fabriquer_cases(partie["plateau"], coups, depart)
     contexte["lien"] = lien
     contexte["message"] = message
-    print(coups)
+    #print(coups)
     return contexte

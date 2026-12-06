@@ -37,7 +37,7 @@ def plateau_test():
     plateau = []
     for i in range(10):
         plateau.append([""] * 10)
-        print(plateau[i])
+        #print(plateau[i])
 
     plateau[5][2] = "b"
     plateau[4][3] = "n"
