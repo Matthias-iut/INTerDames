@@ -37,7 +37,7 @@ def plateau_test():
     plateau = []
     for i in range(10):
         plateau.append([""] * 10)
-        print(plateau[i])
+        # print(plateau[i])
 
     plateau[5][2] = "b"
     plateau[4][3] = "n"
@@ -196,6 +196,7 @@ def recherche_prises(plateau, ligne, colonne, piece, prise_effectuees):
                 and plateau[l_opps][c_opps] == ""
             ):
                 arrivee = [l_opps, c_opps]
+                # on applique la rafle, on regarde si la dame peut continuer à prendre des pièces adverses
                 rec = recherche_prises(
                     plateau, l_opps, c_opps, piece, prise_effectuees + [prise]
                 )
@@ -218,6 +219,7 @@ def recherche_prises(plateau, ligne, colonne, piece, prise_effectuees):
                         )
                 l_opps += d[0]
                 c_opps += d[1]
+            # la dame a fini cette direction, la suite concerne les pions
             continue
         # modification de la fonction qui ajoutait des cases au lieu de coups
 
@@ -327,6 +329,7 @@ def coups_max(plateau, couleur):
             ):  # on regarde en priorite tous les pions qui peuvent manger des pions adverses
                 for coup in prises_possibles(plateau, ligne, colonne):
                     prises.append(coup)
+    # prise obligatoire, s'il existe des prises, on ne peut pas jouer de coups normaux
     if len(prises) > 0:
         maximum = 0
         for coup in prises:
@@ -411,6 +414,7 @@ def tour_joueur(
         return partie, "Erreur ! Ce n'est pas votre tour"
 
     le_coup = None
+    # on ne fait pas confiance au navigateur, le coup doit être vérifié côté serveur, dans les coups permis
     for coup in coups_max(partie["plateau"], couleur):
         if coup["depart"] == depart and coup["chemin"][-1] == arrivee:
             le_coup = coup
@@ -422,6 +426,7 @@ def tour_joueur(
         tour_suivant["tour"] = "noir"
     else:
         tour_suivant["tour"] = "blanc"
+    # c'est au tour de l'adversaire, s'il n'a plus de pièces ou ne peut plus jouer, il a perdu
     if gagnant(tour_suivant["plateau"], tour_suivant["tour"]) != None:
         tour_suivant["active"] = False
         tour_suivant["gagnant"] = pseudo

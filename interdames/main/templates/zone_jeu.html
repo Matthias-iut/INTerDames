@@ -35,6 +35,7 @@
             <td class="{{ case.couleur }}{% if case.obligatoire %} obligatoire{% endif %}"{% if case.obligatoire %} style="background-color: #e74c3c;"{% endif %}>
                 {% if case.piece != '' %}
                     {% if case.cliquable %}
+                    <!-- ws-send : au clic, HTMX envoie hx-vals en JSON au consumer -->
                     <button ws-send hx-vals='{"action": "choisir", "ligne": {{ case.l }}, "colonne": {{ case.c }}}'>
                     {% endif %}
                     <div class="pion {% if case.piece == 'b' or case.piece == 'B' %}blanc{% else %}noir{% endif %}{% if case.piece == 'B' or case.piece == 'N' %} dame{% endif %}{% if case.selection %} selection{% endif %}{% if case.cliquable %} cliquable{% endif %}"></div>

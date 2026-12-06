@@ -6,8 +6,8 @@ urlpatterns = [
     path("", views.accueil, name="accueil"),
     path("inscription/", views.inscription, name="inscription"),
     path("deconnexion/", views.deconnexion, name="deconnexion"),
-    path("salon/", views.salon, name="salon"),
-    path("room/creer/", views.creer_room, name="creer_room"),
-    path("room/rejoindre/", views.rejoindre, name="rejoindre"),
-    path("room/<str:token>/", views.room, name="room"),
+    path("lobby/", views.lobby, name="lobby"),
+    path("salon/creer/", views.creer_salon, name="creer_salon"),
+    path("salon/rejoindre/", views.rejoindre, name="rejoindre"),
+    path("salon/<str:token>/", views.salon, name="salon"),
 ]

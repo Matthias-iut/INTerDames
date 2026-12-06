@@ -48,7 +48,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Installer les dépendances
-        run: pip install -r requirements.txt
+        run: pip install -r interdames/requirements.txt
       - name: manage.py check
         run: python manage.py check
         working-directory: interdames
@@ -66,4 +66,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Construire l'image Docker
-        run: docker build -t interdames .
+        run: docker build -t interdames ./interdames

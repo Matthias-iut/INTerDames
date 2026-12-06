@@ -82,7 +82,6 @@ Les migrations se font **en local** avec `python manage.py makemigrations`, puis
 - [ ] Ce qu'il reste à faire
       
 
-
 - [x] Prise d'un pion
 - [x] Prise de plusieurs pions
 - [x] Transformation d'un pion en dame
