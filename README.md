@@ -29,7 +29,7 @@ Docker lance 4 conteneurs : PostgreSQL (`db`), Redis pour le cache et les WebSoc
 
 | Identifiant | Mot de passe | Rôle |
 |---|---|---|
-| admin | projetinfo1a | administrateur (http://localhost:8080/admin/) |
+| admin | projetinfo2a | administrateur (http://localhost:8080/admin/) |
 
 
 
