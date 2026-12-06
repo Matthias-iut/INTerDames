@@ -14,8 +14,6 @@ class SalonConsumer(JsonWebsocketConsumer):
         self.pseudo = self.scope["user"].username
         self.depart = None
 
-        self.groupe = "salon_" + self.token
-
         self.groupe = None
         if self.scope["user"].is_authenticated == False:
             self.close()
