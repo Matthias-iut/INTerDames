@@ -31,14 +31,14 @@ def fabriquer_cases(plateau, coups, depart):
             for coup in coups:
                 if coup['depart'] == [l, c]:
                     case['cliquable'] = True
-                    if coup['prises']:
+                    if coup['prises']: #si le coup est obligatoire, on met sa case en rouge
                         case['obligatoire'] = True
                         #print("obligatoire :", l, c, coup)
                 if depart != None and coup['depart'] == depart :
                     etapes = [list(p) for p in coup['chemin']]
-                    if etapes[-1] == [l, c]:
+                    if etapes[-1] == [l, c]: #pour la dernière case du chemin, on met un rond vert
                         case['rond_vert'] = True
-                    elif [l, c] in etapes:
+                    elif [l, c] in etapes: #pour les cases intermédiaires du chemin, on met un rond rouge
                         case['rond_rouge'] = True
                         
             if depart == [l, c] and case['cliquable'] == True:
@@ -52,7 +52,7 @@ def contexte_zone(partie, pseudo, lien, depart=None, message=""):
     statut = statut_partie(partie)
     couleur = ma_couleur(partie, pseudo)
     coups = []
-    if statut == "en_cours" and partie["tour"] == couleur:
+    if statut == "en_cours" and partie["tour"] == couleur: #seul le joueur dont c'est le tour recoit des coups, l'autre n'a aucun bouton
         coups = jeu.coups_max(partie["plateau"], couleur)
     contexte = {}
     contexte["partie"] = partie

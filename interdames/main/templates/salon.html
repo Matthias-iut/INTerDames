@@ -2,7 +2,7 @@
 
 {% block contenu %}
 <div class="welcome">Salon</div>   
-
+<!-- ws-connect : HTMX ouvre la WebSocket, le HTML reçu remplace l'élément qui a le même id -->
 <div hx-ext="ws" ws-connect="/ws/salon/{{ partie.token }}/">
     <div class="connection">
         <p id="etat-connexion">Connexion au serveur...</p>
