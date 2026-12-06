@@ -51,7 +51,7 @@ def inscription(request):
         elif mdp != mdp2:
             erreur = "Les deux mots de passe ne sont pas pareils"
         else:
-            utilisateur = User.objects.create_user(username=pseudo, password=mdp)
+            utilisateur = User.objects.create_user(username=pseudo, password=mdp) #create_user enregistre le mot de passe chiffré
             login(request, utilisateur)
             return redirect("lobby")
     return render(request, "inscription.html", {"erreur": erreur})
