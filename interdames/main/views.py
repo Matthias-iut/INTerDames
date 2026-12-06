@@ -31,7 +31,7 @@ def accueil(request):
 
 def prevenir_le_salon(token):
 
-    #Depuis chaquevue le channel-layer appelle maj_salon dans le consumer de chaque joueur
+    # Depuis chaquevue le channel-layer appelle maj_salon dans le consumer de chaque joueur
     channel_layer = get_channel_layer()
     async_to_sync(channel_layer.group_send)("salon_" + token, {"type": "maj_salon"})
 
@@ -53,7 +53,9 @@ def inscription(request):
         elif mdp != mdp2:
             erreur = "Les deux mots de passe ne sont pas pareils"
         else:
-            utilisateur = User.objects.create_user(username=pseudo, password=mdp) #create_user enregistre le mot de passe chiffré
+            utilisateur = User.objects.create_user(
+                username=pseudo, password=mdp
+            )  # create_user enregistre le mot de passe chiffré
             login(request, utilisateur)
             return redirect("lobby")
     return render(request, "inscription.html", {"erreur": erreur})
@@ -89,7 +91,7 @@ def salon(request, token):
         le_salon.user2Pseudo = pseudo
         le_salon.save()
 
-        #on vide le cache du salon, puis on prévient le joueur1
+        # on vide le cache du salon, puis on prévient le joueur1
         oublier_partie(le_salon.token)
         prevenir_le_salon(le_salon.token)
 
@@ -117,7 +119,7 @@ def rejoindre(request):
         lien = request.POST.get("lien", "")
 
         morceaux = lien.strip().strip("/").split("/")
-        #Comme le lien finit par salon/<token> le dernier morceau est letoken
+        # Comme le lien finit par salon/<token> le dernier morceau est letoken
         token = morceaux[len(morceaux) - 1]
         if salleDeJeu.objects.filter(token=token).exists() == False:
             return render(request, "lobby.html", {"erreur": "Ce lien n'est pas valide"})

@@ -22,7 +22,7 @@ class SalonConsumer(JsonWebsocketConsumer):
         if partie == None:
             self.close()
             return
-        #seuls les 2 jouers de la partie peuvent se connecter au salon
+        # seuls les 2 jouers de la partie peuvent se connecter au salon
         if self.pseudo != partie["joueur1"] and self.pseudo != partie["joueur2"]:
             self.close()
             return
@@ -69,7 +69,7 @@ class SalonConsumer(JsonWebsocketConsumer):
         async_to_sync(self.channel_layer.group_send)(self.groupe, {"type": "maj_salon"})
 
     def maj_salon(self, event):
-        #Chacun redessine son damier
+        # Chacun redessine son damier
         self.depart = None
         self.envoyer_zone("")
 
