@@ -24,6 +24,7 @@ def salon_vers_partie(le_salon):
 
 def lire_partie(token):
 
+    #on cherche dabord dans le cache sinon dans postgre, puis après on remplit le cache
     texte = cache.get(cle_cache(token))
     if texte != None:
         return json.loads(texte)
@@ -37,6 +38,8 @@ def lire_partie(token):
 
 def enregistrer_partie(partie):
 
+
+    # toujours la base d'abord (la vraie sauvegarde), le cache après
     le_salon = salleDeJeu.objects.get(token=partie["token"])
     le_salon.plateau = partie["plateau"]
     le_salon.tour = partie["tour"]
