@@ -71,6 +71,7 @@ class SalonConsumer(JsonWebsocketConsumer):
         async_to_sync(self.channel_layer.group_send)(self.groupe, {"type": "maj_salon"})
 
     def maj_salon(self, event):
+        #Chacun redessine son damier
         self.depart = None
         self.envoyer_zone("")
 
